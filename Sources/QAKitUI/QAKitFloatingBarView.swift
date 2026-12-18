@@ -5,7 +5,7 @@ import SwiftUI
 public struct QAKitFloatingBarView: View {
     @ObservedObject var session: QAKitMarkupSession
     @ObservedObject var feedback: QAKitFeedbackStore
-    let accentColor: Color
+    let appearance: QAKitAppearance
     let onOpenList: () -> Void
 
     @State private var picksColor = false
@@ -38,9 +38,23 @@ public struct QAKitFloatingBarView: View {
         accentColor: Color = .accentColor,
         onOpenList: @escaping () -> Void
     ) {
+        self.init(
+            session: session,
+            feedback: feedback,
+            appearance: QAKitAppearance(accent: accentColor),
+            onOpenList: onOpenList
+        )
+    }
+
+    public init(
+        session: QAKitMarkupSession,
+        feedback: QAKitFeedbackStore,
+        appearance: QAKitAppearance,
+        onOpenList: @escaping () -> Void
+    ) {
         self.session = session
         self.feedback = feedback
-        self.accentColor = accentColor
+        self.appearance = appearance
         self.onOpenList = onOpenList
     }
 
@@ -59,9 +73,8 @@ public struct QAKitFloatingBarView: View {
         }
         .padding(face == .stashed ? 0 : 5)
         .frame(height: barHeight)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
+        .clipShape(Capsule())
+        .modifier(QAKitFloatingCapsuleModifier())
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { session.barWidth = $0 }
         .fullScreenCover(item: $openShot) { shot in
             QAKitPictureViewer(
@@ -317,7 +330,7 @@ public struct QAKitFloatingBarView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(width: buttonDiameter, height: buttonDiameter)
-                .background(accentColor, in: Circle())
+                .background(appearance.fillAccent, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))
@@ -330,8 +343,8 @@ public struct QAKitFloatingBarView: View {
             session.tool = kind
         } label: {
             glyph(symbol)
-                .foregroundStyle(isChosen ? accentColor : .primary)
-                .background(isChosen ? accentColor.opacity(0.16) : Color.clear, in: Circle())
+                .foregroundStyle(isChosen ? appearance.accent : .primary)
+                .background(isChosen ? appearance.accent.opacity(0.16) : Color.clear, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))
@@ -341,6 +354,21 @@ public struct QAKitFloatingBarView: View {
     private func formatTime(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded(.down)))
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+private struct QAKitFloatingCapsuleModifier: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect(.regular, in: .capsule)
+        } else {
+            content
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(.primary.opacity(0.08), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+        }
     }
 }
 #endif

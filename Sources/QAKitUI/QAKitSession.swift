@@ -68,7 +68,7 @@ public final class QAKitSession {
             rootView: QAKitFloatingBarView(
                 session: markup,
                 feedback: store,
-                accentColor: config.accentColor
+                appearance: config.appearance
             ) { [weak self] in
                 self?.presentSheet()
             }
@@ -133,7 +133,7 @@ public final class QAKitSession {
         let sheet = QAKitNotesSheetView(
             store: store,
             session: markup,
-            accentColor: config.accentColor,
+            appearance: config.appearance,
             onContinue: dismissSheet,
             onOpenLink: { [weak self] item in
                 guard let self else { return }
