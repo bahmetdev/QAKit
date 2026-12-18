@@ -13,6 +13,7 @@ public struct QAKitFloatingBarView: View {
     @State private var zoomShot: UUID?
     @Namespace private var shotZoom
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.self) private var environment
 
     private enum Face: Equatable {
         case stashed, folded, idle, drawing, recording, reviewing, cropping, shots
@@ -328,7 +329,7 @@ public struct QAKitFloatingBarView: View {
         } label: {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(appearance.contrastGlyphInk(in: environment))
                 .frame(width: buttonDiameter, height: buttonDiameter)
                 .background(appearance.fillAccent, in: Circle())
         }

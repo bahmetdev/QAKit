@@ -41,6 +41,14 @@ public struct QAKitAppearance {
         self.chipForeground = chipForeground ?? accent
         self.cardCornerRadius = cardCornerRadius
     }
+
+    public func contrastGlyphInk(in environment: EnvironmentValues) -> Color {
+        let resolved = UIColor(cgColor: fillAccent.resolve(in: environment).cgColor)
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return .white }
+        let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        return luminance > 0.5 ? .black : .white
+    }
 }
 
 public struct QAKitConfiguration {

@@ -114,6 +114,8 @@ public struct QAKitNotesSheetView: View {
                         Text(verbatim: "Record deleted")
                             .font(.subheadline)
                             .foregroundStyle(appearance.primaryInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                         Spacer()
                         Button {
                             session.records.restore(deletedRecord.record, at: deletedRecord.index)
@@ -244,7 +246,7 @@ public struct QAKitNotesSheetView: View {
                     appearance: appearance,
                     checkmarkInk: confirmGlyphColor
                 )
-                .frame(width: 28, height: 24, alignment: .center)
+                .frame(width: 32, height: 24, alignment: .center)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -314,7 +316,7 @@ public struct QAKitNotesSheetView: View {
                     appearance: appearance,
                     checkmarkInk: confirmGlyphColor
                 )
-                .frame(width: 28, height: 24, alignment: .center)
+                .frame(width: 32, height: 24, alignment: .center)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -338,7 +340,7 @@ public struct QAKitNotesSheetView: View {
                         Image(systemName: "ellipsis")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(appearance.secondaryInk)
-                            .frame(width: 28, height: 24)
+                            .frame(width: 32, height: 32)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text(verbatim: "Record actions"))
@@ -464,11 +466,7 @@ public struct QAKitNotesSheetView: View {
     }
 
     private var confirmGlyphColor: Color {
-        let resolved = UIColor(cgColor: appearance.fillAccent.resolve(in: environment).cgColor)
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return .white }
-        let luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-        return luminance > 0.5 ? .black : .white
+        appearance.contrastGlyphInk(in: environment)
     }
 
     private func defaultRecordTitle(_ record: QAKitRecord) -> String {
@@ -632,7 +630,7 @@ private struct QAKitNoteChip: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(appearance.chipForeground)
 
-                    TextField("Text", text: $text, axis: .vertical)
+                    TextField("Text", text: $text)
                         .font(.footnote)
                         .foregroundStyle(appearance.primaryInk)
                         .tint(appearance.accent)
@@ -667,10 +665,12 @@ private struct QAKitNoteChip: View {
                     RoundedRectangle(cornerRadius: 13, style: .continuous)
                         .strokeBorder(appearance.accent.opacity(0.35), lineWidth: 1)
                 )
+                .onAppear {
+                    isFocused = true
+                }
             } else {
                 Button {
                     isEditing = true
-                    isFocused = true
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "text.alignleft")
@@ -690,6 +690,8 @@ private struct QAKitNoteChip: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: text.isEmpty ? "Add note" : "Note: \(text)"))
+                .accessibilityIdentifier("qaNotes.noteChip")
             }
         }
         .onChange(of: isFocused) { _, focused in
@@ -745,7 +747,7 @@ private struct QAKitChipWrapLayout: Layout {
             if size.width > maxWidth {
                 size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
             }
-            if currentX > bounds.minX && currentX + spacing + size.width > bounds.maxX + 0.5 {
+            if currentX > bounds.minX && currentX + size.width > bounds.maxX + 0.5 {
                 currentX = bounds.minX
                 currentY += rowHeight + spacing
                 rowHeight = 0
