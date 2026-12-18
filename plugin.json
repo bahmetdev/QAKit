@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "qakit",
+  "displayName": "QAKit",
+  "version": "1.0.0",
+  "description": "Integrate QAKit (#if DEBUG iOS QA notes sheet, floating markup/screenshot bar, and QA build/feedback scripts) into any Swift/iOS app.",
+  "author": {
+    "name": "Vitalii Bahmet",
+    "url": "https://github.com/bahmetdev"
+  },
+  "homepage": "https://github.com/bahmetdev/QAKit",
+  "repository": "https://github.com/bahmetdev/QAKit",
+  "keywords": [
+    "ios",
+    "swift",
+    "swiftui",
+    "uikit",
+    "qa",
+    "debug",
+    "xcode"
+  ],
+  "extensions": {
+    "com.google.antigravity": {}
+  }
+}
